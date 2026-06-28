@@ -1,0 +1,26 @@
+kind = "web"
+previewPath = "/"
+title = "Hempstead.co"
+version = "1.0.0"
+id = "artifacts/hempstead"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18926
+
+[services.development]
+run = "pnpm --filter @workspace/hempstead run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hempstead", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/hempstead", "run", "serve:prod" ]
+
+[services.env]
+PORT = "18926"
+BASE_PATH = "/"

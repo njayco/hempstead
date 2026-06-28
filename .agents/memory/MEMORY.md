@@ -1,0 +1,5 @@
+- [Workspace build & run quirks](workspace-build-quirks.md) — @workspace/db ships only TS source (no runtime JS); api-server dev workflow builds once with no watch — restart after code changes.
+- [API enum validation vs DB text](api-enum-validation.md) — DB columns are plain text but API responses validate against OpenAPI zod enums; data/seed must use exact enum values.
+- [Frontend image serving](frontend-image-serving.md) — DB imageUrl rendered directly; under path-based routing prepend BASE_URL (mediaUrl helper) so public/ assets resolve in dev and prod.
+- [Production schema & seed gaps](production-schema-gaps.md) — production DB misses columns/tables added after initial publish; fix via startup migrations in migrate.ts (idempotent SQL), NOT drizzle-kit push in prod.
+- [Post-merge drizzle-kit TTY loop](post-merge-drizzle-kit-tty.md) — drizzle-kit push --force still prompts for constraint/rename changes; pre-apply via raw SQL in post-merge.sh before drizzle-kit to break the loop.

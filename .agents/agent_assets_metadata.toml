@@ -1,0 +1,68 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "LxsTI00UWXY69Q_njD_sk"
+uri = "file://artifacts/hempstead/public/seed/biz-diner.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "aN6Bv6Yj1q-t-Tjmb2zHI"
+uri = "file://artifacts/hempstead/public/seed/biz-barber.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ZOoZSqm08ghamwE8aCopQ"
+uri = "file://artifacts/hempstead/public/seed/biz-bakery.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "bEa8Xfs2JvXlJ3qJg0LCL"
+uri = "file://artifacts/hempstead/public/seed/biz-auto.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "anveN_BdPunogD9L_r0Up"
+uri = "file://artifacts/hempstead/public/seed/event-festival.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "cle5bCzeUGw4YkBFbGJ4G"
+uri = "file://artifacts/hempstead/public/seed/event-concert.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "1pq0Az32rbxk8Ejh0HPsg"
+uri = "file://artifacts/hempstead/public/seed/news-cityhall.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "VGt9mFWtGa5TqAlGGS49Y"
+uri = "file://artifacts/hempstead/public/seed/news-park.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Q_VinALSnzXrhjZQ5DXt5"
+uri = "file://artifacts/hempstead/public/seed/school-high.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "6Z5xX6L2AI4pi6DAYEqBQ"
+uri = "file://artifacts/hempstead/public/seed/group-volunteers.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "H2eXfuH5-D0WEdJDlPbhk"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "hempstead mobile app icon"

@@ -1,0 +1,1831 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Hempstead.co civic platform API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+  - name: home
+  - name: account
+  - name: businesses
+  - name: events
+  - name: news
+  - name: jobs
+  - name: schools
+  - name: sports
+  - name: athletics
+  - name: alerts
+  - name: groups
+  - name: rewards
+  - name: plans
+  - name: admin
+  - name: assistant
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      security: []
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+        "503":
+          description: DB unreachable or table missing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /home/summary:
+    get:
+      operationId: getHomeSummary
+      tags: [home]
+      summary: Aggregated data for the homepage
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HomeSummary"
+
+  /me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Current authenticated user profile (JIT provisioned)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /me/role:
+    patch:
+      operationId: updateMyRole
+      tags: [account]
+      summary: Set the current user's role (resident or business_owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [businesses]
+      summary: List business categories with counts
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryCount"
+
+  /businesses:
+    get:
+      operationId: listBusinesses
+      tags: [businesses]
+      summary: List/search businesses
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: claimed
+          in: query
+          schema: { type: boolean }
+        - name: ownerId
+          in: query
+          schema: { type: integer }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+    post:
+      operationId: createBusiness
+      tags: [businesses]
+      summary: Add a new business listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      tags: [businesses]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateBusiness
+      tags: [businesses]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /businesses/{id}/claim:
+    post:
+      operationId: claimBusiness
+      tags: [businesses]
+      summary: Submit a claim request for a business
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClaimInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /businesses/{id}/subscribe:
+    post:
+      operationId: subscribeBusiness
+      tags: [businesses]
+      summary: Change a business subscription plan (Stripe placeholder)
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscribeInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /businesses/{id}/intent:
+    post:
+      operationId: recordIntent
+      tags: [businesses]
+      summary: Record a buyer-intent signal for a business
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/IntentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Intent"
+  /businesses/{id}/reviews:
+    get:
+      operationId: listReviews
+      tags: [businesses]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createReview
+      tags: [businesses]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+  /businesses/{id}/dashboard:
+    get:
+      operationId: getBusinessDashboard
+      tags: [businesses]
+      summary: Owner analytics for a business
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BusinessDashboard"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /reviews/{id}/response:
+    post:
+      operationId: respondToReview
+      tags: [businesses]
+      summary: Business owner response to a review
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewResponseInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: featured
+          in: query
+          schema: { type: boolean }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EventUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /news:
+    get:
+      operationId: listNews
+      tags: [news]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsPost"
+    post:
+      operationId: createNews
+      tags: [news]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+  /news/{id}:
+    get:
+      operationId: getNews
+      tags: [news]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateNews
+      tags: [news]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsPost"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      parameters:
+        - name: type
+          in: query
+          schema: { type: string }
+        - name: search
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Job"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+  /jobs/{id}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /schools:
+    get:
+      operationId: listSchools
+      tags: [schools]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/School"
+  /schools/{id}:
+    get:
+      operationId: getSchool
+      tags: [schools]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/School"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /athletics/results:
+    get:
+      operationId: listAthleticsResults
+      tags: [athletics]
+      summary: List Hempstead High School athletics game results
+      parameters:
+        - name: sport
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50 }
+        - name: offset
+          in: query
+          schema: { type: integer, default: 0 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [results, total]
+                properties:
+                  results:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/AthleticsResult"
+                  total: { type: integer }
+
+  /sports:
+    get:
+      operationId: listSports
+      tags: [sports]
+      parameters:
+        - name: sport
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SportEvent"
+
+  /alerts:
+    get:
+      operationId: listAlerts
+      tags: [alerts]
+      parameters:
+        - name: active
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Alert"
+    post:
+      operationId: createAlert
+      tags: [alerts]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+  /alerts/{id}:
+    patch:
+      operationId: updateAlert
+      tags: [alerts]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AlertUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Alert"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [groups]
+      parameters:
+        - name: category
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Group"
+    post:
+      operationId: createGroup
+      tags: [groups]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GroupInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+  /groups/{id}:
+    get:
+      operationId: getGroup
+      tags: [groups]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /groups/{id}/join:
+    post:
+      operationId: joinGroup
+      tags: [groups]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Group"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /rewards:
+    get:
+      operationId: listRewards
+      tags: [rewards]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Reward"
+  /rewards/dashboard:
+    get:
+      operationId: getRewardsDashboard
+      tags: [rewards]
+      summary: Current user's points, activity, and redeemable rewards
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsDashboard"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /rewards/{id}/redeem:
+    post:
+      operationId: redeemReward
+      tags: [rewards]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsDashboard"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /businesses/{id}/promotions:
+    get:
+      operationId: listPromotions
+      tags: [promotions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Promotion"
+    post:
+      operationId: createPromotion
+      tags: [promotions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promotion"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /promotions/{id}:
+    patch:
+      operationId: updatePromotion
+      tags: [promotions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PromotionUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promotion"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deletePromotion
+      tags: [promotions]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: No Content
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /sponsors:
+    get:
+      operationId: listSponsors
+      tags: [sponsors]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Sponsor"
+    post:
+      operationId: createSponsor
+      tags: [sponsors]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SponsorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sponsor"
+  /sponsors/{id}:
+    patch:
+      operationId: updateSponsor
+      tags: [sponsors]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SponsorUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Sponsor"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    delete:
+      operationId: deleteSponsor
+      tags: [sponsors]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      responses:
+        "204":
+          description: No Content
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+    post:
+      operationId: createReport
+      tags: [reports]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+  /reports/{id}:
+    patch:
+      operationId: updateReport
+      tags: [reports]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /plans:
+    get:
+      operationId: listPlans
+      tags: [plans]
+      summary: Business subscription tiers
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Plan"
+
+  /admin/village-sync-history:
+    get:
+      operationId: getVillageSyncHistory
+      tags: [admin]
+      summary: Last 30 village sync attempts for pattern analysis
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VillageSyncEntry"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/sync-chamber:
+    post:
+      operationId: syncChamber
+      tags: [admin]
+      summary: Scrape Hempstead Chamber of Commerce directory and sync businesses
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChamberSyncResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/sync-village-events:
+    post:
+      operationId: syncVillageEvents
+      tags: [admin]
+      summary: Fetch official Village of Hempstead calendar RSS and import new events
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncVillageEventsResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/sync-library-events:
+    post:
+      operationId: syncLibraryEvents
+      tags: [admin]
+      summary: Fetch Hempstead Public Library LibCal calendar and import new events
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncVillageEventsResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/sync-hps-events:
+    post:
+      operationId: syncHpsEvents
+      tags: [admin]
+      summary: Fetch HPS district calendar and import new events
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncHpsEventsResult"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
+  /admin/summary:
+    get:
+      operationId: getAdminSummary
+      tags: [admin]
+      summary: Platform-wide stats for the admin dashboard
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSummary"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /admin/users:
+    get:
+      operationId: listUsers
+      tags: [admin]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /admin/users/{id}:
+    patch:
+      operationId: adminUpdateUser
+      tags: [admin]
+      parameters:
+        - $ref: "#/components/parameters/IdParam"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /assistant:
+    post:
+      operationId: askAssistant
+      tags: [assistant]
+      summary: Hempstead AI assistant (placeholder)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssistantInput"
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AssistantReply"
+
+components:
+  parameters:
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        tables:
+          type: object
+          properties:
+            events:
+              type: integer
+            news:
+              type: integer
+            groups:
+              type: integer
+            sports:
+              type: integer
+          required: [events, news, groups, sports]
+        error:
+          type: string
+      required:
+        - status
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+
+    User:
+      type: object
+      required: [id, clerkId, name, email, role, points, createdAt]
+      properties:
+        id: { type: integer }
+        clerkId: { type: string }
+        name: { type: string }
+        email: { type: string }
+        avatarUrl: { type: ["string", "null"] }
+        role:
+          type: string
+          enum: [resident, business_owner, admin]
+        points: { type: integer }
+        createdAt: { type: string, format: date-time }
+    RoleInput:
+      type: object
+      required: [role]
+      properties:
+        role:
+          type: string
+          enum: [resident, business_owner]
+    UserUpdate:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [resident, business_owner, admin]
+        points: { type: integer }
+
+    CategoryCount:
+      type: object
+      required: [name, count]
+      properties:
+        name: { type: string }
+        count: { type: integer }
+
+    Business:
+      type: object
+      required:
+        [id, name, category, description, address, plan, claimed, verified, featured, rating, reviewCount, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        category: { type: string }
+        description: { type: string }
+        address: { type: string }
+        phone: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        hours: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+        logoUrl: { type: ["string", "null"] }
+        services:
+          type: array
+          items: { type: string }
+        priceRange: { type: ["string", "null"] }
+        plan:
+          type: string
+          enum: [free, basic, professional, premium]
+        claimed: { type: boolean }
+        verified: { type: boolean }
+        featured: { type: boolean }
+        rating: { type: number }
+        reviewCount: { type: integer }
+        ownerId: { type: ["integer", "null"] }
+        latitude: { type: ["number", "null"] }
+        longitude: { type: ["number", "null"] }
+        chamberSourceId: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    BusinessInput:
+      type: object
+      required: [name, category, description, address]
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        description: { type: string }
+        address: { type: string, minLength: 1 }
+        phone: { type: string }
+        email: { type: string }
+        website: { type: string }
+        hours: { type: string }
+        imageUrl: { type: string }
+        logoUrl: { type: string }
+        services:
+          type: array
+          items: { type: string }
+        priceRange: { type: string }
+    BusinessUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        category: { type: string }
+        description: { type: string }
+        address: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        website: { type: string }
+        hours: { type: string }
+        imageUrl: { type: string }
+        logoUrl: { type: string }
+        services:
+          type: array
+          items: { type: string }
+        priceRange: { type: string }
+        featured: { type: boolean }
+        verified: { type: boolean }
+    ClaimInput:
+      type: object
+      required: [ownerName, ownerEmail]
+      properties:
+        ownerName: { type: string, minLength: 1 }
+        ownerEmail: { type: string, minLength: 1 }
+        phone: { type: string }
+        message: { type: string }
+    SubscribeInput:
+      type: object
+      required: [plan]
+      properties:
+        plan:
+          type: string
+          enum: [free, basic, professional, premium]
+    IntentInput:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [interested, visiting, contacted, ready_to_buy]
+    Intent:
+      type: object
+      required: [id, businessId, type, createdAt]
+      properties:
+        id: { type: integer }
+        businessId: { type: integer }
+        type: { type: string }
+        createdAt: { type: string, format: date-time }
+    Review:
+      type: object
+      required: [id, businessId, authorName, rating, comment, createdAt]
+      properties:
+        id: { type: integer }
+        businessId: { type: integer }
+        authorName: { type: string }
+        rating: { type: integer }
+        comment: { type: string }
+        ownerResponse: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    ReviewInput:
+      type: object
+      required: [authorName, rating, comment]
+      properties:
+        authorName: { type: string, minLength: 1 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, minLength: 1 }
+    ReviewResponseInput:
+      type: object
+      required: [response]
+      properties:
+        response: { type: string, minLength: 1 }
+    BusinessDashboard:
+      type: object
+      required:
+        [businessId, name, plan, profileViews, plannedVisits, leads, reviewCount, avgRating, intentBreakdown]
+      properties:
+        businessId: { type: integer }
+        name: { type: string }
+        plan: { type: string }
+        profileViews: { type: integer }
+        plannedVisits: { type: integer }
+        leads: { type: integer }
+        reviewCount: { type: integer }
+        avgRating: { type: number }
+        intentBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/IntentBucket"
+        recentReviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/Review"
+        checkIns: { type: integer }
+        purchases: { type: integer }
+        promotions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Promotion"
+    IntentBucket:
+      type: object
+      required: [type, count]
+      properties:
+        type: { type: string }
+        count: { type: integer }
+
+    Event:
+      type: object
+      required: [id, title, description, category, location, startDate, status, featured, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        category: { type: string }
+        organization: { type: ["string", "null"] }
+        location: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: ["string", "null"], format: date-time }
+        imageUrl: { type: ["string", "null"] }
+        sourceId: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        featured: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    EventInput:
+      type: object
+      required: [title, description, category, location, startDate]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string, minLength: 1 }
+        organization: { type: string }
+        location: { type: string, minLength: 1 }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        imageUrl: { type: string }
+    EventUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        category: { type: string }
+        organization: { type: string }
+        location: { type: string }
+        startDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        imageUrl: { type: string }
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        featured: { type: boolean }
+
+    NewsPost:
+      type: object
+      required: [id, title, summary, body, category, author, status, publishedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        summary: { type: string }
+        body: { type: string }
+        category: { type: string }
+        author: { type: string }
+        imageUrl: { type: ["string", "null"] }
+        sourceUrl: { type: ["string", "null"] }
+        featured: { type: boolean }
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        publishedAt: { type: string, format: date-time }
+    NewsInput:
+      type: object
+      required: [title, summary, body, category, author]
+      properties:
+        title: { type: string, minLength: 1 }
+        summary: { type: string, minLength: 1 }
+        body: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        author: { type: string, minLength: 1 }
+        imageUrl: { type: string }
+        featured: { type: boolean }
+    NewsUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        summary: { type: string }
+        body: { type: string }
+        category: { type: string }
+        author: { type: string }
+        imageUrl: { type: string }
+        featured: { type: boolean }
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+
+    Job:
+      type: object
+      required: [id, title, type, organization, location, description, postedAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        type:
+          type: string
+          enum: [job, internship, apprenticeship, scholarship, volunteer]
+        organization: { type: string }
+        location: { type: string }
+        description: { type: string }
+        compensation: { type: ["string", "null"] }
+        applyUrl: { type: ["string", "null"] }
+        featured: { type: boolean }
+        postedAt: { type: string, format: date-time }
+    JobInput:
+      type: object
+      required: [title, type, organization, location, description]
+      properties:
+        title: { type: string, minLength: 1 }
+        type:
+          type: string
+          enum: [job, internship, apprenticeship, scholarship, volunteer]
+        organization: { type: string, minLength: 1 }
+        location: { type: string, minLength: 1 }
+        description: { type: string }
+        compensation: { type: string }
+        applyUrl: { type: string }
+
+    School:
+      type: object
+      required: [id, name, type, address, description]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type:
+          type: string
+          enum: [elementary, middle, high, district, charter, private]
+        address: { type: string }
+        phone: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        description: { type: string }
+        mascot: { type: ["string", "null"] }
+        gradeRange: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+
+    AthleticsResult:
+      type: object
+      required: [id, sport, opponent, isHome, gameDate, sourceId, createdAt]
+      properties:
+        id: { type: integer }
+        sport: { type: string }
+        opponent: { type: string }
+        isHome: { type: boolean }
+        homeScore: { type: ["integer", "null"] }
+        awayScore: { type: ["integer", "null"] }
+        result: { type: ["string", "null"] }
+        gameDate: { type: string, format: date-time }
+        sourceId: { type: string }
+        newsPostId: { type: ["integer", "null"] }
+        createdAt: { type: string, format: date-time }
+
+    SportEvent:
+      type: object
+      required: [id, sport, homeTeam, awayTeam, date, status]
+      properties:
+        id: { type: integer }
+        sport: { type: string }
+        league: { type: ["string", "null"] }
+        homeTeam: { type: string }
+        awayTeam: { type: string }
+        homeScore: { type: ["integer", "null"] }
+        awayScore: { type: ["integer", "null"] }
+        location: { type: ["string", "null"] }
+        date: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [scheduled, live, final]
+
+    Alert:
+      type: object
+      required: [id, title, message, severity, active, createdAt]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        message: { type: string }
+        severity:
+          type: string
+          enum: [info, warning, emergency]
+        area: { type: ["string", "null"] }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    AlertInput:
+      type: object
+      required: [title, message, severity]
+      properties:
+        title: { type: string, minLength: 1 }
+        message: { type: string, minLength: 1 }
+        severity:
+          type: string
+          enum: [info, warning, emergency]
+        area: { type: string }
+    AlertUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        message: { type: string }
+        severity:
+          type: string
+          enum: [info, warning, emergency]
+        area: { type: string }
+        active: { type: boolean }
+
+    Group:
+      type: object
+      required: [id, name, description, category, memberCount, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        category: { type: string }
+        memberCount: { type: integer }
+        imageUrl: { type: ["string", "null"] }
+        createdAt: { type: string, format: date-time }
+    GroupInput:
+      type: object
+      required: [name, description, category]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        imageUrl: { type: string }
+
+    Reward:
+      type: object
+      required: [id, title, description, pointsCost]
+      properties:
+        id: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        pointsCost: { type: integer }
+        sponsor: { type: ["string", "null"] }
+        imageUrl: { type: ["string", "null"] }
+    RewardActivity:
+      type: object
+      required: [id, action, points, createdAt]
+      properties:
+        id: { type: integer }
+        action: { type: string }
+        points: { type: integer }
+        createdAt: { type: string, format: date-time }
+    RewardsDashboard:
+      type: object
+      required: [points, activities, rewards]
+      properties:
+        points: { type: integer }
+        activities:
+          type: array
+          items:
+            $ref: "#/components/schemas/RewardActivity"
+        rewards:
+          type: array
+          items:
+            $ref: "#/components/schemas/Reward"
+
+    Plan:
+      type: object
+      required: [id, name, price, features]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        price: { type: integer }
+        tagline: { type: string }
+        features:
+          type: array
+          items: { type: string }
+        highlighted: { type: boolean }
+
+    ChamberSyncResult:
+      type: object
+      required: [inserted, updated, skipped]
+      properties:
+        inserted: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }
+
+    ChamberSyncStatus:
+      type: object
+      required: [syncedAt, success]
+      properties:
+        syncedAt: { type: string, format: date-time }
+        success: { type: boolean }
+        inserted: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }
+        error:
+          type: string
+          nullable: true
+
+    VillageSyncStatus:
+      type: object
+      required: [syncedAt, success]
+      properties:
+        syncedAt: { type: string, format: date-time }
+        success: { type: boolean }
+        inserted: { type: integer }
+        skipped: { type: integer }
+        skippedBadData: { type: integer }
+        error:
+          type: string
+          nullable: true
+
+    VillageSyncEntry:
+      type: object
+      required: [id, syncedAt, success]
+      properties:
+        id: { type: integer }
+        syncedAt: { type: string, format: date-time }
+        success: { type: boolean }
+        inserted: { type: integer }
+        skipped: { type: integer }
+        error:
+          type: string
+          nullable: true
+
+    AdminSummary:
+      type: object
+      required:
+        [userCount, businessCount, claimedBusinessCount, pendingEvents, newsCount, jobCount, activeAlerts, groupCount]
+      properties:
+        userCount: { type: integer }
+        businessCount: { type: integer }
+        claimedBusinessCount: { type: integer }
+        pendingEvents: { type: integer }
+        newsCount: { type: integer }
+        jobCount: { type: integer }
+        activeAlerts: { type: integer }
+        groupCount: { type: integer }
+        planBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryCount"
+        lastVillageSync:
+          $ref: "#/components/schemas/VillageSyncStatus"
+        lastChamberSync:
+          $ref: "#/components/schemas/ChamberSyncStatus"
+
+    HomeSummary:
+      type: object
+      required:
+        [businessCount, eventCount, newsCount, jobCount, groupCount, activeAlerts]
+      properties:
+        businessCount: { type: integer }
+        eventCount: { type: integer }
+        newsCount: { type: integer }
+        jobCount: { type: integer }
+        groupCount: { type: integer }
+        activeAlerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Alert"
+        featuredBusinesses:
+          type: array
+          items:
+            $ref: "#/components/schemas/Business"
+        upcomingEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+        latestNews:
+          type: array
+          items:
+            $ref: "#/components/schemas/NewsPost"
+
+    AssistantInput:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1 }
+    AssistantReply:
+      type: object
+      required: [reply]
+      properties:
+        reply: { type: string }
+        suggestions:
+          type: array
+          items: { type: string }
+
+    Promotion:
+      type: object
+      required: [id, businessId, title, description, active, createdAt]
+      properties:
+        id: { type: integer }
+        businessId: { type: integer }
+        title: { type: string }
+        description: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    PromotionInput:
+      type: object
+      required: [title, description]
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1 }
+    PromotionUpdate:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        description: { type: string }
+        active: { type: boolean }
+
+    Sponsor:
+      type: object
+      required: [id, name, tier, active, createdAt]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        logoUrl: { type: ["string", "null"] }
+        website: { type: ["string", "null"] }
+        tier: { type: string }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+    SponsorInput:
+      type: object
+      required: [name, tier]
+      properties:
+        name: { type: string, minLength: 1 }
+        logoUrl: { type: string }
+        website: { type: string }
+        tier: { type: string, minLength: 1 }
+    SponsorUpdate:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        logoUrl: { type: string }
+        website: { type: string }
+        tier: { type: string }
+        active: { type: boolean }
+
+    Report:
+      type: object
+      required: [id, targetType, targetId, reason, status, createdAt]
+      properties:
+        id: { type: integer }
+        targetType: { type: string }
+        targetId: { type: integer }
+        reason: { type: string }
+        details: { type: ["string", "null"] }
+        reporterName: { type: ["string", "null"] }
+        status:
+          type: string
+          enum: [open, resolved, dismissed]
+        createdAt: { type: string, format: date-time }
+    ReportInput:
+      type: object
+      required: [targetType, targetId, reason]
+      properties:
+        targetType: { type: string, minLength: 1 }
+        targetId: { type: integer }
+        reason: { type: string, minLength: 1 }
+        details: { type: string }
+        reporterName: { type: string }
+    ReportUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, resolved, dismissed]
+
+    SyncVillageEventsResult:
+      type: object
+      required: [inserted, updated, skipped, skippedBadData]
+      properties:
+        inserted: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }
+        skippedBadData: { type: integer }
+
+    SyncHpsEventsResult:
+      type: object
+      required: [inserted, updated, skipped]
+      properties:
+        inserted: { type: integer }
+        updated: { type: integer }
+        skipped: { type: integer }

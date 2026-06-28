@@ -1,0 +1,118 @@
+Copy/paste this into **Replit Agent**:
+
+```text
+Build Hempstead.co, a full-stack civic tech web app for Hempstead, NY.
+
+Brand:
+Use navy blue, green, white, clean modern community-tech design. Logo text: Hempstead.co. Tagline: “One Community. One App. Everything Hempstead.”
+
+Mission:
+Hempstead.co is an all-in-one community platform that connects residents, businesses, schools, organizations, and local government with news, events, business listings, jobs, alerts, sports, rewards, and community resources.
+
+Tech stack:
+Use React + Vite frontend, Node.js/Express backend, PostgreSQL database, Prisma ORM, Tailwind CSS, and authentication.
+
+Core pages:
+1. Home page
+2. Events / Community Calendar
+3. News Feed
+4. Business Directory
+5. Business Profile Page
+6. Claim Your Business Page
+7. Jobs & Opportunities
+8. Schools Hub
+9. Sports
+10. Emergency Alerts
+11. Community Groups
+12. Rewards Dashboard
+13. Admin Dashboard
+14. Business Owner Dashboard
+
+Home page layout:
+Hero section with:
+“Hempstead.co”
+“One Community. One App. Everything Hempstead.”
+CTA buttons:
+“Explore Hempstead”
+“Claim Your Business”
+“Submit an Event”
+
+Feature cards:
+Community Calendar
+Village News
+School Hub
+Sports
+Business Marketplace
+Jobs
+Emergency Alerts
+Groups
+Rewards
+AI Community Assistant
+
+Business Directory:
+Allow users to search by category, name, location, open now, and featured businesses.
+Each business should have:
+name, category, address, phone, hours, website, photos, description, services, pricing, reviews, and claim status.
+
+Business plans:
+Free Listing:
+Business name, category, address, phone, map, hours, basic description, reviews.
+
+Basic Plan - $25/month:
+Claim page, edit info, upload logo/photos, website/social links, services, pricing, product catalog, respond to reviews.
+
+Professional Plan - $99/month:
+Featured placement, event posting, job postings, coupons, promotions, analytics, customer leads, push notifications, video uploads.
+
+Premium Plan - $249/month:
+Homepage placement, business spotlight, newsletter placement, sponsored listings, Hempstead Verified badge, monthly article, Hempstead TV interview, promotional video, AI marketing tools.
+
+Business dashboard:
+Show profile views, planned visits, check-ins, purchases, leads, reviews, active promotions, and subscription plan.
+
+Visitor intent buttons:
+“I’m Visiting Today”
+“I’m Checking It Out”
+“I Made a Purchase”
+
+Track these actions in the dashboard.
+
+Events:
+Users can browse and filter events by date, category, organization, and location.
+Allow event submissions with admin approval.
+Featured event placements should be supported.
+
+News Feed:
+Post official updates, road closures, water updates, school news, community announcements, public hearings, and local development news.
+
+Jobs:
+Allow local businesses and organizations to post jobs, internships, scholarships, apprenticeships, and volunteer opportunities.
+
+Rewards:
+Users earn points for attending events, supporting businesses, volunteering, and participating in the community.
+
+Admin Dashboard:
+Manage users, businesses, events, news, jobs, alerts, sponsors, subscriptions, and reported content.
+
+AI Assistant:
+Create a placeholder AI assistant page where users can ask:
+“What’s happening today?”
+“Find me a barber open now.”
+“What jobs are hiring?”
+“When is the next village meeting?”
+
+Seed database with sample Hempstead businesses, events, news, jobs, alerts, groups, and schools.
+
+Make the app responsive for mobile and desktop.
+Use polished UI components, cards, icons, rounded corners, shadows, and a civic-tech SaaS feel.
+
+Add Stripe payment placeholders for paid business plans.
+Add role-based access:
+Resident
+Business Owner
+Admin
+
+Make the first version production-ready enough for a demo and local launch.
+```
+
+This is built from your Hempstead.co concept: a community platform combining local news, events, business listings, jobs, alerts, rewards, and civic engagement. 

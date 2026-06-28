@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 60" width="270" height="60">
+  <path d="M20 20 L20 40 M20 30 L40 30 M40 20 L40 40" stroke="#1c3d7a" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <path d="M50 40 C50 40 55 20 60 20 C65 20 70 40 70 40" stroke="#28a745" stroke-width="4" stroke-linecap="round" fill="none"/>
+  <text x="85" y="38" font-family="Plus Jakarta Sans, sans-serif" font-weight="800" font-size="28" fill="#1c3d7a">Hempstead</text>
+  <text x="85" y="52" font-family="Plus Jakarta Sans, sans-serif" font-weight="600" font-size="12" fill="#28a745" letter-spacing="1">COMMUNITY APP</text>
+</svg>
